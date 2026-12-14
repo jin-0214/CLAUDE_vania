@@ -8,10 +8,27 @@
   html, body { margin: 0; height: 100%; background: #05060f; overflow: hidden; }
   body { display: flex; align-items: center; justify-content: center; }
   canvas { image-rendering: pixelated; image-rendering: crisp-edges; background: #000; box-shadow: 0 0 40px rgba(110,231,255,.12); }
+  #touch { display: none; position: fixed; left: 0; right: 0; bottom: 0; height: 190px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #touch button { position: absolute; border: 2px solid rgba(159,244,255,.55); background: rgba(20,28,60,.75); color: #cfe9ff; font: bold 20px sans-serif; border-radius: 50%; touch-action: none; padding: 0; -webkit-tap-highlight-color: transparent; }
+  #touch button.on { background: rgba(110,231,255,.55); color: #05060f; }
+  #touch .sm { width: 52px; height: 30px; border-radius: 8px; font-size: 11px; top: 4px; }
+  #hint { position: fixed; bottom: 6px; left: 0; right: 0; text-align: center; color: #6b7399; font: 11px sans-serif; pointer-events: none; }
 </style>
 </head>
 <body>
-<canvas id="game"></canvas>
+<canvas id="game" tabindex="0"></canvas>
+<div id="touch">
+  <button class="sm" style="left:8px" data-k="KeyM">MAP</button>
+  <button class="sm" style="left:66px" data-k="KeyP">PAUSE</button>
+  <button class="sm" style="left:124px" data-k="KeyN">NEW</button>
+  <button style="left:12px;bottom:34px;width:76px;height:76px" data-k="ArrowLeft">◀</button>
+  <button style="left:96px;bottom:34px;width:76px;height:76px" data-k="ArrowRight">▶</button>
+  <button style="left:54px;bottom:-2px;width:60px;height:40px;border-radius:12px;font-size:16px" data-k="ArrowDown">▼</button>
+  <button style="right:12px;bottom:40px;width:84px;height:84px" data-k="KeyZ">JUMP</button>
+  <button style="right:104px;bottom:14px;width:64px;height:64px;font-size:15px" data-k="KeyX">ATK</button>
+  <button style="right:104px;bottom:92px;width:64px;height:64px;font-size:15px" data-k="KeyC">DASH</button>
+</div>
+<div id="hint">ゲーム画面をクリックしてからキー操作してください（スマホはタップで開始）</div>
 <script src="src/rooms.js"></script>
 <script src="src/game.js"></script>
 </body>

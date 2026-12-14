@@ -45,7 +45,7 @@ addEventListener('keydown', (e) => {
   keys.add(e.code); just.add(e.code);
 });
 addEventListener('keyup', (e) => keys.delete(e.code));
-addEventListener('blur', () => { keys.clear(); if (G.mode === 'play') G.mode = 'pause'; });
+addEventListener('blur', () => { keys.clear(); if (G.mode === 'play' && !touchOn) G.mode = 'pause'; });
 const held = (a) => BIND[a].some((k) => keys.has(k));
 const hit = (a) => BIND[a].some((k) => just.has(k));
 
@@ -464,9 +464,11 @@ function updateThings() {
 const cv = document.getElementById('game');
 const ctx = cv.getContext('2d');
 cv.width = VW; cv.height = VH;
+let touchOn = false;
 function fit() {
-  const s = Math.max(1, Math.min(innerWidth / VW, innerHeight / VH));
+  const s = Math.max(0.3, Math.min(innerWidth / VW, (innerHeight - (touchOn ? 190 : 0)) / VH));
   const k = s >= 2 ? Math.floor(s) : s;
+  cv.style.marginBottom = touchOn ? '190px' : '0';
   cv.style.width = VW * k + 'px'; cv.style.height = VH * k + 'px';
 }
 addEventListener('resize', fit); fit();
@@ -716,8 +718,8 @@ function drawTitle() {
   text('CLAUDE VANIA', VW / 2, 100, { size: 34, align: 'center', bold: true, color: '#9ff4ff' });
   text('— a metroidvania prototype —', VW / 2, 122, { size: 11, align: 'center', color: '#8a93b8' });
   const has = !!loadSave();
-  if (((G.t / 30) | 0) % 2 === 0 || true) text(has ? 'Enter: つづきから' : 'Enter: はじめる', VW / 2, 176, { size: 13, align: 'center', bold: true });
-  if (has) text('N: ニューゲーム', VW / 2, 194, { size: 11, align: 'center', color: '#9aa3c8' });
+  if (((G.t / 30) | 0) % 2 === 0 || true) text((touchOn ? 'タップ: ' : 'Enter: ') + (has ? 'つづきから' : 'はじめる'), VW / 2, 176, { size: 13, align: 'center', bold: true });
+  if (has) text((touchOn ? 'NEW ボタン: ' : 'N: ') + 'ニューゲーム', VW / 2, 194, { size: 11, align: 'center', color: '#9aa3c8' });
   text('← → / A D 移動   Z・Space ジャンプ   X 攻撃   C・Shift ダッシュ(入手後)   M マップ   P 一時停止', VW / 2, VH - 16, { size: 9, align: 'center', color: '#8a93b8' });
 }
 
@@ -731,6 +733,27 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+
+// ───────────────────────── タッチ操作 ─────────────────────────
+const touchUI = document.getElementById('touch');
+function enableTouch() {
+  if (touchOn) return;
+  touchOn = true; touchUI.style.display = 'block';
+  const h = document.getElementById('hint'); if (h) h.style.display = 'none';
+  fit();
+}
+if (window.matchMedia && matchMedia('(pointer: coarse)').matches) enableTouch();
+addEventListener('touchstart', enableTouch, { passive: true });
+touchUI.querySelectorAll('[data-k]').forEach((b) => {
+  const k = b.dataset.k;
+  const on = (e) => { e.preventDefault(); initAudio(); try { b.setPointerCapture(e.pointerId); } catch (x) {} if (!keys.has(k)) { keys.add(k); just.add(k); } b.classList.add('on'); };
+  const off = (e) => { e.preventDefault(); keys.delete(k); b.classList.remove('on'); };
+  b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off);
+  b.addEventListener('contextmenu', (e) => e.preventDefault());
+});
+// 画面タップ: プレイ中以外(タイトル/死亡/クリア/マップ/ポーズ)は Enter 扱い
+cv.addEventListener('pointerdown', () => { initAudio(); if (G.mode !== 'play') just.add('Enter'); });
 
 // テスト・デバッグ用フック
 window.vania = { G, get S() { return S; }, startGame, enterRoom, keys, just, step() { update(); just.clear(); } };
